@@ -37,6 +37,48 @@ export interface Trade {
 
 export type Status = "playing" | "finished" | "liquidated";
 
+/** A daily price series, as pipeline/fetch_prices.py writes data/wti_daily.json. */
+export interface PriceSeries {
+  series: string;
+  source: string;
+  /** When the data was fetched (YYYY-MM-DD), for the credit line. */
+  retrieved: string;
+  unit: string;
+  /** Trading days (YYYY-MM-DD), oldest first. */
+  dates: readonly string[];
+  prices: readonly number[];
+}
+
+/** Settings for the fixed episode set. EPISODE_SET in config.ts holds the values. */
+export interface EpisodeSetConfig {
+  /** mulberry32 seed. */
+  seed: number;
+  count: number;
+  /** Minimum distance between two episodes' first days, in trading days. */
+  minStartGap: number;
+  /** HOLDOUT_START: episodes whose window starts on or after this date (YYYY-MM-DD) are holdout. */
+  holdoutStart: string | null;
+}
+
+export type Split = "standard" | "holdout";
+
+/** public/episodes/index.json */
+export interface EpisodeIndex {
+  /** When the price data was fetched (YYYY-MM-DD), for the credit line. */
+  retrieved: string;
+  episodes: readonly { id: string; split: Split }[];
+}
+
+/** public/episodes/reveal/<id>.json: the real dates and prices behind an episode. */
+export interface Reveal {
+  id: string;
+  /** The window's first and last trading days (YYYY-MM-DD). */
+  start: string;
+  end: string;
+  /** Dollar prices for the same days as the episode's rebased ones. */
+  prices: readonly number[];
+}
+
 export interface GameState {
   /** The whole episode. The player may only see prices[0..t]: use visiblePrices. */
   prices: readonly number[];

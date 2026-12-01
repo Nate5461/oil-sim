@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mulberry32 } from "./rng";
+import { mulberry32, shuffle } from "./rng";
 
 const draw = (seed: number, n: number) => Array.from({ length: n }, mulberry32(seed));
 
@@ -25,5 +25,19 @@ describe("mulberry32", () => {
     expect(Math.max(...xs)).toBeLessThan(1);
     const mean = xs.reduce((sum, x) => sum + x, 0) / xs.length;
     expect(Math.abs(mean - 0.5)).toBeLessThan(0.01);
+  });
+});
+
+describe("shuffle", () => {
+  const items = Array.from({ length: 50 }, (_, i) => i);
+
+  it("returns a reordering of the same items", () => {
+    const shuffled = shuffle([...items], mulberry32(3));
+    expect(shuffled).not.toEqual(items);
+    expect([...shuffled].sort((a, b) => a - b)).toEqual(items);
+  });
+
+  it("gives the same order for the same seed", () => {
+    expect(shuffle([...items], mulberry32(3))).toEqual(shuffle([...items], mulberry32(3)));
   });
 });

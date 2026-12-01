@@ -32,6 +32,16 @@ To run both locally, start this app (port 3001), then start the portfolio on por
 
 The rules live in `lib/engine/`: pure TypeScript with no React, I/O, clock or `Math.random` (lint enforces this), so the UI, the episode builder and the step 2 scoring all run the same code. The step 1 values (60 history days, 60 played, 5x leverage, a 5 bp fee, liquidation below 50% of starting equity) are in `lib/engine/config.ts`.
 
+## Episodes
+
+Every player, and every model in step 2, plays the same fixed set of 300 windows, drawn with a seeded generator from `data/wti_daily.json`. The settings, seed included, are `EPISODE_SET` in `lib/engine/config.ts`. The output is committed in `public/episodes/`: `index.json` (ids and split), `<id>.json` (rebased prices, no dates) and `reveal/<id>.json` (real dates and dollar prices). To rebuild it:
+
+```sh
+npm run build:episodes
+```
+
+A test fails if the committed files don't match a fresh build. Refreshing the price data and rebuilding draws a different set.
+
 ## Data
 
 Daily WTI spot price at Cushing, Oklahoma (EIA series RWTC), 1986 to the latest published day, from the U.S. Energy Information Administration's [API v2](https://www.eia.gov/opendata/). A copy is committed at `data/wti_daily.json`. EIA publishes spot prices weekly, so the newest day is usually several days old.
