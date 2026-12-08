@@ -4,7 +4,7 @@ A blind oil-trading game at [nathanbissett.com/oil](https://nathanbissett.com/oi
 
 ## Stack
 
-Next.js 16.4 (App Router), React 19, TypeScript, Tailwind CSS v4 and Vitest. Python 3 in `pipeline/` for the data scripts. Every page is static: no backend, no database, no API keys in the browser.
+Next.js 16.4 (App Router), React 19, TypeScript, Tailwind CSS v4, Recharts and Vitest. Python 3 in `pipeline/` for the data scripts. Every page is static: no backend, no database, no API keys in the browser.
 
 ## Local development
 
@@ -27,6 +27,16 @@ This is a separate Vercel project, joined to the portfolio (`Nate5461/Portfolio`
 - links between the two apps are plain `<a>` tags, since crossing zones is a full page load
 
 To run both locally, start this app (port 3001), then start the portfolio on port 3000 with `OIL_SIM_URL=http://localhost:3001` and open http://localhost:3000/oil.
+
+## Playing
+
+The page at `/oil` loads a random episode, or the one named in `?e=<id>`, so a link to an episode always opens the same window.
+
+- Long, Short and Flat pick the position to hold; Next day and Next 5 days play it. Keys: L, S and F, and Space or the right arrow for the next day.
+- A picked position only becomes a trade, and costs the fee, when the day is played. Changing your mind before then is free.
+- The end screen reveals the dates and dollar prices, compares the result with buy-and-hold, and has Play again and a button that copies a link to the episode.
+
+The components are in `components/`: `Game` loads the episode, `Play` runs one game (`useReducer`, with the engine's `step` as the reducer), `PriceChart` draws it with Recharts, and `Results` is the end screen. `lib/game.ts` and `lib/format.ts` hold the display helpers. The styling is plain Tailwind on the portfolio's tokens, ahead of a proper styling pass.
 
 ## Game engine
 
