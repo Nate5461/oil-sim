@@ -34,13 +34,9 @@ The rules live in `lib/engine/`: pure TypeScript with no React, I/O, clock or `M
 
 ## Episodes
 
-Every player, and every model in step 2, plays the same fixed set of 300 windows, drawn with a seeded generator from `data/wti_daily.json`. The settings, seed included, are `EPISODE_SET` in `lib/engine/config.ts`. The output is committed in `public/episodes/`: `index.json` (ids and split), `<id>.json` (rebased prices, no dates) and `reveal/<id>.json` (real dates and dollar prices). To rebuild it:
+Every player, and every model in step 2, plays the same fixed set of 300 windows, drawn with a seeded generator from `data/wti_daily.json`. The settings, seed included, are `EPISODE_SET` in `lib/engine/config.ts`. The files are generated rather than committed: `npm run dev` and `npm run build` write them to `public/episodes/` first, and `npm run build:episodes` writes them on its own. They are `index.json` (ids and split), `<id>.json` (rebased prices, no dates) and `reveal/<id>.json` (real dates and dollar prices).
 
-```sh
-npm run build:episodes
-```
-
-A test fails if the committed files don't match a fresh build. Refreshing the price data and rebuilding draws a different set.
+A test pins a checksum of the whole set, so any change to it (new data, a new seed or settings, a change to the builder) fails until the checksum is updated on purpose. Refreshing the price data draws a different set.
 
 ## Data
 

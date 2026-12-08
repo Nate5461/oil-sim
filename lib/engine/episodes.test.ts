@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG, EPISODE_SET } from "./config";
 import { initState } from "./engine";
@@ -8,8 +9,12 @@ import type { PriceSeries } from "./types";
 const DATA: PriceSeries = JSON.parse(
   readFileSync(new URL("../../data/wti_daily.json", import.meta.url), "utf8"),
 );
-const OUT_DIR = new URL("../../public/episodes/", import.meta.url);
 const DAYS = DEFAULT_CONFIG.historyDays + DEFAULT_CONFIG.playDays;
+
+// A fingerprint of every file the build writes. It changes with the data, the
+// seed, the settings or the builder, and then any step 2 results saved under
+// the old ids no longer apply. If the change is intended, paste in the new hash.
+const EPISODE_SET_SHA256 = "d1f2cf69e17e87ae9dfa189674cce824ab5782dcbc016e87005bba3b9f3dd4b2";
 
 const built = buildEpisodes(DATA, DEFAULT_CONFIG, EPISODE_SET);
 /** Each episode's first day, as an index into DATA. */
@@ -25,38 +30,18 @@ function series(prices: number[]): PriceSeries {
 const WITH_NEGATIVE = series([100, 101, 102, 103, 104, -5, 106, 107, 108, 109]);
 const THREE_DAYS = { ...DEFAULT_CONFIG, historyDays: 1, playDays: 2 };
 
-/** Paths of the .json files under public/episodes, relative to it. */
-function committedFiles(): string[] {
-  try {
-    return readdirSync(OUT_DIR, { recursive: true, encoding: "utf8" }).filter((p) =>
-      p.endsWith(".json"),
-    );
-  } catch {
-    return [];
-  }
-}
-
-function readCommitted(path: string): string | null {
-  try {
-    return readFileSync(new URL(path, OUT_DIR), "utf8");
-  } catch {
-    return null;
-  }
-}
-
 describe("buildEpisodes", () => {
   it("builds identical files from the same seed", () => {
     const again = buildEpisodes(DATA, DEFAULT_CONFIG, EPISODE_SET);
     expect(episodeFiles(again)).toEqual(episodeFiles(built));
   });
 
-  it("matches the committed files in public/episodes", () => {
-    const expected = episodeFiles(built);
-    const stale = [
-      ...[...expected].filter(([path, text]) => readCommitted(path) !== text).map(([path]) => path),
-      ...committedFiles().filter((path) => !expected.has(path)),
-    ];
-    expect(stale, "public/episodes is out of date: run npm run build:episodes").toEqual([]);
+  it("draws the pinned episode set", () => {
+    const hash = createHash("sha256");
+    for (const [path, text] of episodeFiles(built)) hash.update(`${path}\0${text}\0`);
+    expect(hash.digest("hex"), "The episode set changed: update EPISODE_SET_SHA256 if intended").toBe(
+      EPISODE_SET_SHA256,
+    );
   });
 
   it("draws different windows from a different seed", () => {

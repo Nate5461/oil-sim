@@ -14,8 +14,8 @@ export const DEFAULT_CONFIG: Readonly<GameConfig> = Object.freeze({
 /**
  * The fixed episode set that every player, and every model in step 2, plays.
  * Changing the seed, count or minStartGap draws a different set, and so does
- * refreshing data/wti_daily.json; rebuild with `npm run build:episodes`.
- * Setting holdoutStart only changes the split tags, not the windows.
+ * refreshing data/wti_daily.json. Setting holdoutStart only changes the split
+ * tags. Either way, update the checksum in episodes.test.ts.
  */
 export const EPISODE_SET: Readonly<EpisodeSetConfig> = Object.freeze({
   seed: 2026,
